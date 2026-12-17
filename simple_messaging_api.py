@@ -4,16 +4,18 @@ import importlib
 import json
 
 from django.conf import settings
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpRequest
 from django.template.loader import render_to_string
 from django.utils import timezone
 
 from simple_messaging.models import IncomingMessage, IncomingMessageMedia
 
-def process_outgoing_message(outgoing_message, metadata=None): # pylint: disable=unused-argument
-    return {
-        'loopback': 'Sent at %s via loopback.' % timezone.now().isoformat()
-    }
+# def process_outgoing_message(outgoing_message, metadata=None): # pylint: disable=unused-argument
+#     print('MD: %s -- ' % (metadata, outgoing_message))
+
+#     return {
+#         'loopback': 'Sent at %s via loopback.' % timezone.now().isoformat()
+#     }
 
 def simple_messaging_media_enabled(outgoing_message): # pylint: disable=unused-argument
     try:
@@ -24,6 +26,9 @@ def simple_messaging_media_enabled(outgoing_message): # pylint: disable=unused-a
     return True
 
 def process_incoming_request(request): # pylint: disable=too-many-locals, too-many-branches, too-many-statements
+    if isinstance(request, HttpRequest) is False:
+        return None
+
     if request.POST.get('LoopbackMessage', None) is None:
         return None
 
